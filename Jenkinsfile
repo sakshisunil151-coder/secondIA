@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        DOCKER_BIN = 'C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
         DOCKER_IMAGE = 'sakshisunil1/second-ia-app'
         DOCKER_CREDS = credentials('dockerhub-creds')
         SONAR_PROJECT_KEY = 'second-ia'
@@ -25,7 +25,7 @@ pipeline {
             steps {
                 bat 'java -version'
                 bat 'mvn -version'
-                bat 'docker --version'
+                bat '"%DOCKER_BIN%\\docker.exe" --version'
             }
         }
 
@@ -45,22 +45,26 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t %DOCKER_IMAGE%:%BUILD_NUMBER% -t %DOCKER_IMAGE%:latest .'
+                withEnv(["PATH+DOCKER=${env.DOCKER_BIN}"]) {
+                    bat '"%DOCKER_BIN%\\docker.exe" build -t %DOCKER_IMAGE%:%BUILD_NUMBER% -t %DOCKER_IMAGE%:latest .'
+                }
             }
         }
 
         stage('Docker Hub Push') {
             steps {
-                bat 'echo %DOCKER_CREDS_PSW% | docker login -u %DOCKER_CREDS_USR% --password-stdin'
-                bat 'docker push %DOCKER_IMAGE%:%BUILD_NUMBER%'
-                bat 'docker push %DOCKER_IMAGE%:latest'
+                withEnv(["PATH+DOCKER=${env.DOCKER_BIN}"]) {
+                    bat 'echo %DOCKER_CREDS_PSW% | "%DOCKER_BIN%\\docker.exe" login -u %DOCKER_CREDS_USR% --password-stdin'
+                    bat '"%DOCKER_BIN%\\docker.exe" push %DOCKER_IMAGE%:%BUILD_NUMBER%'
+                    bat '"%DOCKER_BIN%\\docker.exe" push %DOCKER_IMAGE%:latest'
+                }
             }
         }
     }
 
     post {
         always {
-            bat 'docker logout'
+            bat '"%DOCKER_BIN%\\docker.exe" logout || exit /b 0'
         }
     }
 }
