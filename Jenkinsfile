@@ -54,7 +54,7 @@ pipeline {
         stage('Docker Hub Push') {
             steps {
                 withEnv(["PATH+DOCKER=${env.DOCKER_BIN}"]) {
-                    bat 'echo %DOCKER_CREDS_PSW% | "%DOCKER_BIN%\\docker.exe" login -u %DOCKER_CREDS_USR% --password-stdin'
+                    bat '<nul set /p="%DOCKER_CREDS_PSW%"| "%DOCKER_BIN%\\docker.exe" login -u %DOCKER_CREDS_USR% --password-stdin'
                     bat '"%DOCKER_BIN%\\docker.exe" push %DOCKER_IMAGE%:%BUILD_NUMBER%'
                     bat '"%DOCKER_BIN%\\docker.exe" push %DOCKER_IMAGE%:latest'
                 }
@@ -68,3 +68,4 @@ pipeline {
         }
     }
 }
+
