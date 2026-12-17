@@ -7,6 +7,7 @@ pipeline {
     }
 
     environment {
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
         DOCKER_IMAGE = 'sakshisunil1/second-ia-app'
         DOCKER_CREDS = credentials('dockerhub-creds')
         SONAR_PROJECT_KEY = 'second-ia'
@@ -24,6 +25,7 @@ pipeline {
             steps {
                 bat 'java -version'
                 bat 'mvn -version'
+                bat 'docker --version'
             }
         }
 
@@ -35,7 +37,7 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
+                withSonarQubeEnv('SonarQube-Local') {
                     bat 'mvn sonar:sonar -Dsonar.projectKey=%SONAR_PROJECT_KEY% -Dsonar.projectName=%SONAR_PROJECT_NAME%'
                 }
             }
