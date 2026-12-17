@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven'
+        maven 'Maven-3.9.16'
+        jdk 'JDK-25.0.2'
     }
 
     environment {
@@ -16,6 +17,13 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+
+        stage('Tool Versions') {
+            steps {
+                bat 'java -version'
+                bat 'mvn -version'
             }
         }
 
